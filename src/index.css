@@ -26,7 +26,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Architect Mode - Wireframe */
+/* Architect Mode - Enhanced Wireframe */
 .architect-mode * {
   outline: 1px solid #FF3300 !important;
   outline-offset: -1px;
@@ -35,6 +35,15 @@ body {
 .architect-mode *:hover {
   outline: 2px solid #FF3300 !important;
   background-color: rgba(255, 51, 0, 0.1) !important;
+}
+
+.architect-mode .leaflet-container {
+  filter: saturate(0) contrast(1.2);
+}
+
+.architect-mode .brutalist-marker svg polygon {
+  fill: transparent !important;
+  stroke-width: 3 !important;
 }
 
 /* Custom scrollbar */
@@ -87,6 +96,79 @@ body {
   color: #888 !important;
 }
 
+/* Custom marker styles */
+.brutalist-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Leaflet popup brutalist styling */
+.leaflet-popup-content-wrapper {
+  background: #111111 !important;
+  border-radius: 0 !important;
+  border: 1px solid #FF3300 !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  color: #EEEEEE;
+}
+
+.leaflet-popup-tip {
+  background: #111111 !important;
+  border: 1px solid #FF3300 !important;
+  box-shadow: none !important;
+}
+
+.leaflet-popup-close-button {
+  color: #666 !important;
+  font-size: 20px !important;
+  padding: 4px 8px !important;
+}
+
+.leaflet-popup-close-button:hover {
+  color: #FF3300 !important;
+}
+
+/* Route tooltips */
+.route-number-tooltip {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #EEEEEE !important;
+  font-weight: bold !important;
+}
+
+.route-number-tooltip::before {
+  display: none !important;
+}
+
+.distance-tooltip {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.distance-tooltip::before {
+  display: none !important;
+}
+
+/* Leaflet tooltip general override */
+.leaflet-tooltip {
+  background: rgba(17, 17, 17, 0.9) !important;
+  border: 1px solid #333 !important;
+  border-radius: 0 !important;
+  color: #EEEEEE !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
+  padding: 4px 8px !important;
+}
+
+.leaflet-tooltip::before {
+  border-top-color: #333 !important;
+}
+
 /* Custom marker pulse animation */
 @keyframes pulse {
   0%, 100% {
@@ -103,6 +185,57 @@ body {
   animation: pulse 2s ease-in-out infinite;
 }
 
+/* Card hover glow effect */
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(255, 51, 0, 0);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(255, 51, 0, 0.3);
+  }
+}
+
+.card-glow:hover {
+  animation: glow 2s ease-in-out infinite;
+}
+
+/* Stagger animation for cards */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger-in {
+  animation: slideUp 0.4s ease-out forwards;
+  opacity: 0;
+}
+
+/* Flash highlight effect */
+@keyframes flash {
+  0% {
+    background-color: rgba(255, 51, 0, 0.3);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.flash-highlight {
+  animation: flash 1s ease-out;
+}
+
+/* Parallax scroll effect */
+.parallax-image {
+  transform: translateY(var(--parallax-offset, 0));
+  transition: transform 0.1s ease-out;
+}
+
 /* Typography utilities */
 .text-brutal {
   letter-spacing: -0.05em;
@@ -115,8 +248,192 @@ body {
   z-index: 400 !important;
 }
 
-/* Custom marker styling */
-.brutalist-marker {
-  background: transparent !important;
-  border: none !important;
+/* Enhanced card hover */
+.landmark-card-enhanced {
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+.landmark-card-enhanced:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(255, 51, 0, 0.15);
+}
+
+/* Walking route dashed line */
+.walking-route-line {
+  stroke-dasharray: 12, 8;
+  stroke-linecap: square;
+}
+
+/* Compare mode selection */
+.compare-selected {
+  position: relative;
+}
+
+.compare-selected::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid #FF3300;
+  pointer-events: none;
+  animation: pulse-border 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-border {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .sidebar-mobile {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: auto;
+    max-height: 50vh;
+    z-index: 1000;
+    border-top: 1px solid #333;
+    border-right: none;
+  }
+
+  .sidebar-mobile.collapsed {
+    max-height: 60px;
+  }
+
+  .map-mobile {
+    height: 100vh;
+  }
+
+  .detail-modal-mobile {
+    max-width: 100%;
+    max-height: 100%;
+    margin: 0;
+  }
+
+  .timeline-mobile {
+    bottom: auto;
+    top: 4rem;
+    left: 1rem;
+    right: 1rem;
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .timeline-slider-compact button {
+    padding: 0.5rem 0.75rem;
+    font-size: 10px;
+  }
+
+  .architect-toggle-mobile {
+    bottom: 4rem;
+    right: 1rem;
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+/* Number animation */
+@keyframes countUp {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.number-animate {
+  animation: countUp 0.3s ease-out;
+}
+
+/* Route panel slide */
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.route-panel-enter {
+  animation: slideInRight 0.3s ease-out;
+}
+
+/* Loading grid cell animation */
+.loading-grid-cell {
+  animation: gridPulse 2s ease-in-out infinite;
+}
+
+@keyframes gridPulse {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Smooth scrollbar for sidebar */
+.smooth-scroll {
+  scroll-behavior: smooth;
+}
+
+/* Hide scrollbar utility */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Focus styles for accessibility */
+.focus-brutal:focus {
+  outline: 2px solid #FF3300;
+  outline-offset: 2px;
+}
+
+.focus-brutal:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.focus-brutal:focus-visible {
+  outline: 2px solid #FF3300;
+  outline-offset: 2px;
+}
+
+/* Skip link for accessibility */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: #FF3300;
+  color: #111;
+  padding: 8px;
+  z-index: 9999;
+  transition: top 0.2s;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }

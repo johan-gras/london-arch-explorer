@@ -2,18 +2,22 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import { useEffect } from 'react'
 import L from 'leaflet'
 import { LONDON_CENTER, DEFAULT_ZOOM } from '../services/wikidata'
+import { WalkingRouteOverlay } from './WalkingRoute'
 
 // Custom brutalist building-shaped marker
-const createMarkerIcon = (isActive = false) => {
+const createMarkerIcon = (isActive = false, isCompareSelected = false) => {
+  const fillColor = isCompareSelected ? '#FF3300' : isActive ? '#FF3300' : '#222'
+  const strokeWidth = isCompareSelected ? 3 : 2
+
   return L.divIcon({
     className: 'brutalist-marker',
     html: `
       <svg width="28" height="36" viewBox="0 0 28 36" style="cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));">
         <polygon
           points="14,0 28,10 28,36 0,36 0,10"
-          fill="${isActive ? '#FF3300' : '#222'}"
+          fill="${fillColor}"
           stroke="#FF3300"
-          stroke-width="2"
+          stroke-width="${strokeWidth}"
           style="transition: fill 0.2s ease;"
         />
         <rect x="6" y="14" width="5" height="6" fill="#111"/>
@@ -43,7 +47,15 @@ function FlyToMarker({ center, zoom }) {
   return null
 }
 
-export default function Map({ landmarks, selectedId, onMarkerClick, flyTo }) {
+export default function Map({
+  landmarks,
+  selectedId,
+  onMarkerClick,
+  flyTo,
+  showRoute = false,
+  compareMode = false,
+  compareSelected = [],
+}) {
   return (
     <MapContainer
       center={LONDON_CENTER}
@@ -60,23 +72,36 @@ export default function Map({ landmarks, selectedId, onMarkerClick, flyTo }) {
 
       {flyTo && <FlyToMarker center={flyTo} />}
 
-      {landmarks.map((landmark) => (
-        <Marker
-          key={landmark.id}
-          position={landmark.coordinates}
-          icon={createMarkerIcon(selectedId === landmark.id)}
-          eventHandlers={{
-            click: () => onMarkerClick(landmark),
-          }}
-        >
-          <Popup className="brutalist-popup">
-            <div className="bg-void text-concrete p-2 border border-orange">
-              <h3 className="text-sm font-bold uppercase tracking-brutal">{landmark.name}</h3>
-              <p className="text-xs text-gray-400 mt-1">{landmark.year} • {landmark.architects}</p>
-            </div>
-          </Popup>
-        </Marker>
-      ))}
+      {/* Walking route overlay */}
+      <WalkingRouteOverlay landmarks={landmarks} isVisible={showRoute} />
+
+      {landmarks.map((landmark) => {
+        const isCompareSelected = compareSelected.some(c => c.id === landmark.id)
+        return (
+          <Marker
+            key={landmark.id}
+            position={landmark.coordinates}
+            icon={createMarkerIcon(selectedId === landmark.id, isCompareSelected)}
+            eventHandlers={{
+              click: () => onMarkerClick(landmark),
+            }}
+          >
+            <Popup className="brutalist-popup">
+              <div className="bg-void text-concrete p-3 border border-orange min-w-[200px]">
+                <h3 className="text-sm font-bold uppercase tracking-brutal mb-1">
+                  {landmark.name}
+                </h3>
+                <p className="text-xs text-gray-400">
+                  {landmark.year} • {landmark.architects}
+                </p>
+                <p className="text-[10px] text-orange mt-2 uppercase tracking-wider">
+                  Click for details →
+                </p>
+              </div>
+            </Popup>
+          </Marker>
+        )
+      })}
     </MapContainer>
   )
 }

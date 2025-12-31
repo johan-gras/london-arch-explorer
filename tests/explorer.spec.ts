@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test.describe('London Brutalist Explorer', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/')
-    // Wait for Wikidata to load
+    // Wait for loading screen to disappear and landmarks to load
     await page.waitForSelector('.landmark-card', { timeout: 30000 })
   })
 
@@ -42,20 +42,19 @@ test.describe('London Brutalist Explorer', () => {
     // Detail modal should appear
     await expect(page.locator('[data-testid="detail-modal"]')).toBeVisible({ timeout: 5000 })
 
-    // Modal should have Close button
-    await expect(page.getByTestId('detail-modal').getByRole('button', { name: 'Close' })).toBeVisible()
+    // Modal should have action buttons
+    await expect(page.locator('[data-testid="detail-modal"]').locator('text=Wikipedia')).toBeVisible()
+    await expect(page.locator('[data-testid="detail-modal"]').locator('text=Directions')).toBeVisible()
   })
 
   test('clicking sidebar card flies to location', async ({ page }) => {
     // Get the first landmark card
     const card = page.locator('.landmark-card').first()
-    const cardName = await card.locator('h3').textContent()
 
     // Click the card
     await card.click()
 
-    // Should trigger a fly-to animation (map will recenter)
-    // We can verify by checking the card is now selected (has different styling)
+    // Should trigger a fly-to animation (card is now selected)
     await expect(card).toHaveClass(/border-orange|bg-gray-900/)
   })
 
@@ -113,6 +112,92 @@ test.describe('London Brutalist Explorer', () => {
 
     // Button text should change
     await expect(page.locator('button:has-text("Normal Mode")')).toBeVisible()
+  })
+
+  test('walking tour feature works', async ({ page }) => {
+    // Find and click the walking tour button
+    const walkingButton = page.locator('button:has-text("Walking Tour")')
+    await expect(walkingButton).toBeVisible()
+    await walkingButton.click()
+
+    // Walking route panel should appear
+    await expect(page.getByText('Total Distance')).toBeVisible()
+    await expect(page.getByText('Est. Time')).toBeVisible()
+
+    // Should show the route with steps
+    await expect(page.getByText('Nearest neighbor route')).toBeVisible()
+  })
+
+  test('compare mode allows building selection', async ({ page }) => {
+    // Find and click the compare button
+    const compareButton = page.locator('button:has-text("Compare")')
+    await expect(compareButton).toBeVisible()
+    await compareButton.click()
+
+    // Should show compare mode banner in sidebar
+    await expect(page.getByText('0/2 selected')).toBeVisible()
+
+    // Click on two buildings
+    const cards = page.locator('.landmark-card')
+    await cards.nth(0).click()
+    await page.waitForTimeout(300)
+    await cards.nth(1).click()
+
+    // Compare modal should appear with heading
+    await expect(page.getByRole('heading', { name: 'Compare Buildings' })).toBeVisible({ timeout: 3000 })
+  })
+
+  test('keyboard navigation works', async ({ page }) => {
+    // Click first card to start
+    await page.locator('.landmark-card').first().click()
+    await page.waitForTimeout(300)
+
+    // Press arrow down
+    await page.keyboard.press('ArrowDown')
+    await page.waitForTimeout(300)
+
+    // Second card should now be selected
+    const cards = page.locator('.landmark-card')
+    const secondCard = cards.nth(1)
+    await expect(secondCard).toHaveClass(/border-orange/)
+
+    // Press Enter to open modal
+    await page.keyboard.press('Enter')
+    await expect(page.locator('[data-testid="detail-modal"]')).toBeVisible({ timeout: 2000 })
+
+    // Press Escape to close
+    await page.keyboard.press('Escape')
+    await expect(page.locator('[data-testid="detail-modal"]')).not.toBeVisible({ timeout: 2000 })
+  })
+
+  test('mobile responsive layout', async ({ page }) => {
+    // Set mobile viewport
+    await page.setViewportSize({ width: 375, height: 667 })
+    await page.reload()
+    await page.waitForSelector('.landmark-card', { timeout: 30000 })
+
+    // Map should be visible
+    await expect(page.locator('.leaflet-container')).toBeVisible()
+
+    // Should have mobile sidebar at bottom
+    const sidebar = page.locator('aside')
+    await expect(sidebar).toBeVisible()
+  })
+
+  test('detail modal has share functionality', async ({ page }) => {
+    // Open a building detail
+    const card = page.locator('.landmark-card').first()
+    await card.click()
+    await page.waitForTimeout(500)
+
+    const marker = page.locator('.brutalist-marker').first()
+    await marker.click({ force: true })
+
+    await expect(page.locator('[data-testid="detail-modal"]')).toBeVisible({ timeout: 5000 })
+
+    // Share button should be present
+    const shareButton = page.locator('[aria-label="Share building"]')
+    await expect(shareButton).toBeVisible()
   })
 
   test('takes evidence screenshot', async ({ page }) => {
