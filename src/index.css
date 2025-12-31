@@ -1,0 +1,122 @@
+/* Leaflet CSS - must be first */
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #111111;
+  color: #EEEEEE;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Architect Mode - Wireframe */
+.architect-mode * {
+  outline: 1px solid #FF3300 !important;
+  outline-offset: -1px;
+}
+
+.architect-mode *:hover {
+  outline: 2px solid #FF3300 !important;
+  background-color: rgba(255, 51, 0, 0.1) !important;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: #111111;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #333333;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FF3300;
+}
+
+/* Leaflet customizations */
+.leaflet-container {
+  background: #111111;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.leaflet-control-zoom {
+  border: 1px solid #333 !important;
+  border-radius: 0 !important;
+}
+
+.leaflet-control-zoom a {
+  background-color: #111111 !important;
+  color: #EEEEEE !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #222222 !important;
+  color: #FF3300 !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(17, 17, 17, 0.8) !important;
+  color: #666 !important;
+  font-size: 10px !important;
+}
+
+.leaflet-control-attribution a {
+  color: #888 !important;
+}
+
+/* Custom marker pulse animation */
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.7;
+  }
+}
+
+.marker-pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* Typography utilities */
+.text-brutal {
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* Ensure our overlays appear above Leaflet controls */
+.leaflet-control-container {
+  z-index: 400 !important;
+}
+
+/* Custom marker styling */
+.brutalist-marker {
+  background: transparent !important;
+  border: none !important;
+}
